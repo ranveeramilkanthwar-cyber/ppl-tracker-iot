@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBER-HUB // Offline AI People Tracker &amp; Arduino IoT Hub</title>
+  <style>
+    :root {
+      --bg: #070a0f;
+      --card: #101622;
+      --border: #1e293b;
+      --cyan: #00f0ff;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top right, rgba(0,240,255,0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 28px 20px 64px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(0,240,255,0.1);
+      border: 1px solid rgba(0,240,255,0.4);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 800; }
+    h1 span { color: var(--cyan); }
+    .sub { color: var(--muted); max-width: 680px; margin-top: 6px; font-size: 0.96rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--card);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--cyan), #0284c7);
+      color: #020617;
+      border-color: transparent;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sim-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .sim-btn {
+      background: #0b1019;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sim-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,240,255,0.1); }
+    .leds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
+    .led {
+      background: #0b1019;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .led .orb {
+      width: 18px; height: 18px; border-radius: 50%; margin: 0 auto 6px;
+      background: #1e293b; transition: background 0.12s ease, box-shadow 0.12s ease;
+    }
+    .led.on-cyan .orb { background: var(--cyan); box-shadow: 0 0 14px var(--cyan); }
+    .led.on-green .orb { background: var(--emerald); box-shadow: 0 0 14px var(--emerald); }
+    .led.on-amber .orb { background: var(--amber); box-shadow: 0 0 14px var(--amber); }
+    .led.on-rose .orb { background: var(--rose); box-shadow: 0 0 14px var(--rose); }
+    .status-line {
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+      color: #67e8f9;
+      background: #06090e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #1e293b; }
+    th { color: var(--cyan); font-weight: 700; }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    figure {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    figure img { width: 100%; height: 210px; object-fit: cover; display: block; background: #05070b; }
+    figcaption { padding: 10px 14px; font-size: 0.84rem; color: var(--muted); }
+    footer { margin-top: 32px; color: var(--muted); font-size: 0.84rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="badge">100% Offline Edge Vision + Arduino Uno R3</div>
+        <h1>CYBER-HUB <span>//</span> People Tracker &amp; IoT Matrix</h1>
+        <p class="sub">Real-time YOLOv11n human tracking, MediaPipe ONNX 1–5 finger gesture recognition, autonomous SG90 pan-servo scanning, and offline capacitive touch arbitration with a strict 6-second LED safety cutoff.</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="http://127.0.0.1:5000/" target="_blank" rel="noopener">Open Local HUD (:5000)</a>
+        <a class="btn" href="https://github.com/ranveeramilkanthwar-cyber/ppl-tracker-iot" target="_blank" rel="noopener">GitHub Repository</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Interactive 6-Second LED &amp; Gesture Simulator <span id="timerLabel" style="font-size:0.82rem;color:#34d399;">IDLE</span></h2>
+        <div class="sim-buttons">
+          <button class="sim-btn" onclick="triggerPattern(1)">1 Finger (ODD)</button>
+          <button class="sim-btn" onclick="triggerPattern(2)">2 Fingers (EVEN)</button>
+          <button class="sim-btn" onclick="triggerPattern(3)">3 Fingers (ODD)</button>
+          <button class="sim-btn" onclick="triggerPattern(4)">4 Fingers (EVEN)</button>
+          <button class="sim-btn" onclick="triggerPattern(5)">5 Fingers (ALL)</button>
+          <button class="sim-btn" onclick="stopPattern()">Reset</button>
+        </div>
+        <div class="leds">
+          <div class="led" id="led-d13"><div class="orb"></div><strong>D13</strong><br/>Occupancy</div>
+          <div class="led" id="led-d6"><div class="orb"></div><strong>D6 (3V)</strong><br/>PWM Pattern</div>
+          <div class="led" id="led-d7"><div class="orb"></div><strong>D7 (5V)</strong><br/>Odd / Pulse</div>
+          <div class="led" id="led-d8"><div class="orb"></div><strong>D8</strong><br/>Load Relay</div>
+        </div>
+        <div class="status-line" id="simLog">READY // Select 1-5 fingers to preview hardware pattern &amp; 6.0s auto-off window.</div>
+      </section>
+
+      <section class="card">
+        <h2>Hardware Pinout (Arduino Uno R3 @ COM4)</h2>
+        <table>
+          <thead><tr><th>Pin</th><th>Function</th><th>Mode</th></tr></thead>
+          <tbody>
+            <tr><td><code>D9</code></td><td>SG90 Pan Servo</td><td>544–2400 us PWM (10°–170°)</td></tr>
+            <tr><td><code>D13</code></td><td>Occupancy Status LED</td><td>YOLOv11n Active Sync</td></tr>
+            <tr><td><code>D6</code></td><td>3V PWM Safe LED</td><td>Breathing / Binary Strobe</td></tr>
+            <tr><td><code>D7</code></td><td>5V Digital LED</td><td>Alternating Odd/Even Pulse</td></tr>
+            <tr><td><code>D8</code></td><td>5V Load Relay</td><td>Gesture / Occupancy Latch</td></tr>
+            <tr><td><code>D2 / D3</code></td><td>Capacitive Touch</td><td>Offline ISR Lockout &amp; Tap Count</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <div class="gallery">
+      <figure>
+        <img src="./images/dashboard_hud.png" alt="Cyber-Hub Flask HUD" />
+        <figcaption>Live Flask HUD with MJPEG overlay, finger counter telemetry, and manual override.</figcaption>
+      </figure>
+      <figure>
+        <img src="./images/system_architecture.png" alt="System Architecture" />
+        <figcaption>4-thread offline pipeline: DirectShow camera, YOLOv11n + ONNX hand pose, COM4 serial.</figcaption>
+      </figure>
+      <figure>
+        <img src="./images/arduino_uno_wiring_diagram.png" alt="Arduino Uno Wiring Map" />
+        <figcaption>Complete Arduino Uno R3 wiring diagram for SG90 servo, touch sensor, LEDs, and relay.</figcaption>
+      </figure>
+      <figure>
+        <img src="./images/led_pattern_chart.png" alt="LED Pattern Matrix" />
+        <figcaption>Deterministic 1–5 finger &amp; touch parity LED choreography capped at 6 seconds max.</figcaption>
+      </figure>
+    </div>
+
+    <footer>Docs: <code>docs/PROJECT_DOCUMENTATION.md</code> &bull; <code>docs/WIRING_AND_PORT_MAP.md</code> &bull; <code>docs/WORKINGS_AND_OPERATIONS.md</code></footer>
+  </div>
+
+  <script>
+    let iv = null, endAt = 0, activePat = 0;
+    function setLeds(d13, d6, d7, d8) {
+      document.getElementById('led-d13').className = 'led' + (d13 ? ' on-green' : '');
+      document.getElementById('led-d6').className = 'led' + (d6 ? ' on-cyan' : '');
+      document.getElementById('led-d7').className = 'led' + (d7 ? ' on-amber' : '');
+      document.getElementById('led-d8').className = 'led' + (d8 ? ' on-rose' : '');
+    }
+    function stopPattern() {
+      if (iv) clearInterval(iv);
+      iv = null; activePat = 0;
+      setLeds(false, false, false, false);
+      document.getElementById('timerLabel').textContent = 'IDLE';
+      document.getElementById('simLog').textContent = 'ACK:LED_OFF // Safety cutoff complete — all LEDs returned to idle.';
+    }
+    function triggerPattern(n) {
+      stopPattern();
+      activePat = n;
+      endAt = Date.now() + 6000;
+      let tick = 0;
+      const parity = n % 2 === 0 ? 'EVEN' : 'ODD';
+      document.getElementById('simLog').textContent = `CAM_NUM:${n} (${parity}) -> Streaming pattern for 6.0s max...`;
+      iv = setInterval(() => {
+        const rem = Math.max(0, (endAt - Date.now()) / 1000);
+        if (rem <= 0) { stopPattern(); return; }
+        document.getElementById('timerLabel').textContent = `${rem.toFixed(1)}s`;
+        tick++;
+        if (n === 1) setLeds(true, tick % 2 === 0, false, false);
+        else if (n === 2) setLeds(true, true, tick % 2 === 0, false);
+        else if (n === 3) setLeds(true, tick % 3 === 0, tick % 2 === 1, false);
+        else if (n === 4) setLeds(true, true, true, tick % 2 === 0);
+        else setLeds(true, true, true, true);
+      }, 220);
+    }
+  </script>
+</body>
+</html>
